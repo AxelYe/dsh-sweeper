@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Sweeper",
+    "description": "A workspace for DSH runtime hygiene: detect and remove the residual Everyone deny-delete-child ACE left on Windows workspaces by older sandbox builds, scan the system temp root for DSH sandbox, spill and change-recorder leftovers to reclaim disk space, clear the long-lived caches of uv, pnpm, npm, pip, Go, Cargo and other developer tools, and relocate the cache directory of supported tools.",
+    "detail": "detail/en.md"
+  }
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="DSH Sweeper">
+  <defs>
+    <linearGradient id="swp-g" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.55" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="swp-b" x1="10" y1="40" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#swp-g)" opacity="0.12"/>
+  <path d="M40.5 9.5 52 21" stroke="url(#swp-g)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M41.5 12.5 57 28" stroke="#0f172a" stroke-opacity="0.10" stroke-width="5" stroke-linecap="round"/>
+  <path d="M35.5 15.5 26 25l12.5 12.5 9.5-9.5z" fill="url(#swp-g)"/>
+  <path d="M22 26 12 36l15 15 10-10z" fill="url(#swp-b)" opacity="0.92"/>
+  <path d="M14 38.5 16.5 36M18.5 43 21 40.5M23 47.5 25.5 45M27.5 52 30 49.5" stroke="#7c2d12" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="49" cy="12" r="2.2" fill="#38bdf8"/>
+  <circle cx="55" cy="18" r="1.6" fill="#60a5fa"/>
+  <circle cx="46" cy="6" r="1.4" fill="#93c5fd"/>
+</svg>

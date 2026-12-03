@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH 清道夫",
+    "description": "DSH 运行环境体检工作台：检查并清除旧版 Windows 沙箱留在工作区上的 Everyone 拒绝删除子项 ACE，扫描系统临时目录中 DSH 遗留的沙箱、溢出与变更记录树并释放空间，清理 uv、pnpm、npm、pip、Go、Cargo 等开发工具长期积累的缓存，并可把受支持工具的缓存目录改到其他磁盘。",
+    "detail": "detail/zh.md"
+  }
+}

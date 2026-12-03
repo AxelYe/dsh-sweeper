@@ -1,0 +1,66 @@
+# dsh-sweeper
+
+「DSH 清道夫」— a DSH workbench plugin that repairs three leftovers of DSH and developer-toolchain runs:
+
+1. **Windows workspace ACL** — the residual `(D;CI;0x40;;;WD)` deny ACE (deny Everyone `FILE_DELETE_CHILD`, inherited into subdirectories) written by older `sandbox-windows-acl` builds. It blocks wrangler, esbuild, git and IDE saves, persists across sessions, and makes rewriting an existing output file fail with `Access is denied`.
+2. **System temp trees** — the sandbox, spill, change-recorder, subprocess and skill temp directories DSH leaves in `%TEMP%` and does not reclaim reliably.
+3. **Developer caches** — the multi-gigabyte stores kept by uv, pnpm, npm, Yarn, bun, pip, Go, Cargo, Gradle, Maven, NuGet, conda, Playwright, node-gyp and Electron.
+
+## Install
+
+Install it as a bundle with the plugin manager (or from the plugin market once published):
+
+```
+plugin_manager action=install_bundle target=<path-to-this-directory>
+```
+
+The bundle patches one host plugin into the profile and exposes a `web` client panel. After installation the workbench appears in the sidebar as **DSH 清道夫 / DSH Sweeper**; no restart is needed when the bundler hot-loads the client. Host-side edits reload with `plugin_manager action=set_plugin target=include:dsh-sweeper enabled=false`, then `enabled=true`.
+
+## Modules
+
+### Workspace permissions
+
+Check any directory for the Everyone deny ACE, a Low integrity label, inherited sources and capability-SID grants; then clear the deny ACE with `icacls <dir> /remove:d *S-1-1-0` (optionally on ancestors, recursively, and restoring Medium integrity). A JSON backup of the previous DACL is written to `~/.dsh/dsh-sweeper/backups/` before each repair.
+
+The same is available as the agent tools `sweeper_acl_check` and `sweeper_acl_repair`.
+
+### Temp cleanup
+
+Scan the system temp root, classify DSH leftovers, compute reclaimable space per category, then delete selected entries that are older than a protection window (default 24 h). The table opens with the DSH-only and cleanable-only filters on; "Select DSH leftovers" never picks another program's temp files. Symlinks and reparse points are never followed; locked files are skipped and reported.
+
+The same is available as the agent tools `sweeper_temp_scan` and `sweeper_temp_clean` (dry run by default).
+
+### Developer caches
+
+Scan a built-in list of known cache locations, show each one's footprint and cleaning mode, and clear the selected ones. Two modes: `delete` clears a cache directory's contents while keeping the directory; `command` runs the tool's own prune. The pnpm store is only ever pruned (`pnpm store prune`) because installed projects hardlink from it, and its location comes from `pnpm store path` so a `store-dir` in `.npmrc` is honoured.
+
+Entries are split into **safe** (pure download/build cache, selected by default) and **costly** (Go module cache, Maven, NuGet, conda, Playwright browsers — never selected by default and flagged in the confirmation dialog). Guards refuse drive roots, the home/temp/LocalAppData/AppData/working directory themselves, shallow paths, source and dependency directory names (`node_modules`, `.git`, `src`, `dist`, `.venv`, `site-packages`, …) and symlinked cache roots.
+
+The same is available as the agent tools `sweeper_dev_scan` and `sweeper_dev_clean` (dry run by default, ids from the built-in list only).
+
+#### Changing a cache directory
+
+Each cache row offers **Change** when the tool honours a relocation, and shows **Fixed** with the reason when it does not. Saving writes the tool's own setting: a user-level environment variable (`UV_CACHE_DIR`, `BUN_INSTALL_CACHE_DIR`, `DENO_DIR`, `NUGET_PACKAGES`, `CONDA_PKGS_DIRS`, `PLAYWRIGHT_BROWSERS_PATH`, `CARGO_HOME`, `GRADLE_USER_HOME`) or the tool's config command (`npm config set cache --location=user`, `pnpm config set store-dir --global`, `pip config set global.cache-dir`, `go env -w GOCACHE`). Cargo and Gradle variables name a tool home, so the cache lands in `registry\cache` / `caches` beneath the chosen directory.
+
+Changes affect only processes started afterwards; existing caches are not moved, and a changed row keeps showing its previous directory. Entries track their previous value in `~/.dsh/dsh-sweeper/devcache-paths.json`, so **Restore default** writes it back — or deletes the variable/keys when there was none. Maven (settings.xml only), the Yarn 1 legacy directory, npm's roaming directory, node-gyp and Electron are disabled with a reason.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `index.js` | Host plugin: authenticated HTTP routes under `/dsh-sweeper` plus the six tools |
+| `client.js` | Web workbench: keyed `main` panel, sidebar entry, three modules |
+| `lib/acl.js` | ACL inspection, repair orchestration, DACL backup |
+| `lib/temp.js` | Temp scanning, classification, safe deletion, shared tree helpers |
+| `lib/devcache.js` | Developer cache catalogue, path guards, scan and clean |
+| `lib/powershell.js` | PowerShell bridge (JSON over a temp file, no shell quoting) |
+| `lib/ps/*.ps1` | ACL inspection and repair scripts |
+| `locale/` | Plugin metadata (title, description, detail page) |
+| `detail/` | This documentation as rendered by DSH |
+
+## Notes
+
+- Detection uses Windows ACE objects, not `icacls` text or SDDL strings.
+- Capability SIDs (`S-1-4-*`) are never removed: they are the modern, correct sandbox confinement mechanism.
+- Nothing is deleted without explicit confirmation; the temp cleaner re-checks each entry's age immediately before removing it.
+- Never round-trip these sources through Windows PowerShell `Get-Content`/`Set-Content`: PowerShell 5.1 decodes UTF-8 as GBK and corrupts every Chinese string. Use an editor or a UTF-8-aware tool.
