@@ -50,6 +50,8 @@ jobs:
           rsync -a \
             --exclude '.git' \
             --exclude '.github' \
+            --exclude '.gitattributes' \
+            --exclude '.gitignore' \
             --exclude '.vscode' \
             --exclude 'node_modules' \
             --exclude 'build' \
