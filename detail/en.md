@@ -176,13 +176,41 @@ Every cache row shows either **Change** (when the tool supports it) or **Fixed**
 - Saving a new directory uses the tool's own mechanism: environment-variable tools (uv, bun, deno, NuGet, conda, Playwright, Cargo, Gradle) get a user-level environment variable, while npm, pnpm, pip and Go are called through their own config commands (`npm config set cache`, `pnpm config set store-dir`, `pip config set global.cache-dir`, `go env -w`), which write the file that tool already reads.
 - Cargo and Gradle variables name a tool home, so the dialog says the cache itself lands in `registry\cache` or `caches` under the chosen directory; the panel still measures and cleans the real cache directory.
 - A change only affects tool processes started afterwards, and existing cache files are not moved. Clear the old directory first if you want the space back right away; a changed row shows its previous directory so it is easy to find and clean.
+- Paths in the list are not hard-coded defaults: Go (`go env GOCACHE` / `go env GOMODCACHE`), npm (`npm config get cache`), pnpm (`pnpm store path`) and pip (`pip config get global.cache-dir`) are asked directly, so locations configured through `go env -w`, `.npmrc`, `pip.ini` or a version manager are reported correctly.
+- After saving, the plugin asks the tool once more. If the tool still reports another location (a same-named environment variable can outrank the config file), the panel shows the tool's real path instead of pretending the change worked.
 - A changed entry is tagged **Changed** and offers **Restore default**, which writes back the previous value — or removes the variable/config key when there was none.
 - Tools that cannot relocate their cache disable the setting and explain why: npm's legacy directory (npm has one cache setting), the Yarn 1 directory (Yarn 2+ caches per project), node-gyp (set through npm's devdir), Electron (cache root chosen by its installer) and Maven (only reads settings.xml).
 - The chosen directory is created for you; drive roots, system directories and relative paths are rejected.
 
+## Module 4: session recycle bin
+
+### Deleting a session
+
+Every session's "…" menu now has "Delete session", placed before the built-in Archive action.
+
+- It asks for confirmation first; on confirm the session disappears from the sidebar and moves into the plugin's own recycle bin — it is not deleted from disk yet.
+- The sidebar row disappears through DSH's supported archive semantics: the session directory is moved into the bin and the session is marked archived; restoring reverses that mark. This leaves the workspace structure in `workspace.json` intact.
+- A session that is currently open or running cannot be moved (Windows reports the directory as in use); the dialog tells you to switch to another session first.
+- Deletions are recorded in `~/.dsh/dsh-sweeper/logs/sessions.log`.
+
+### The bin
+
+The fourth workbench module is the recycle bin; the rail badge shows how many sessions it holds.
+
+- Each row shows the title, owning workspace, deletion time, last activity and size.
+- "Expand" reveals the session id, event and turn counts, creation time, workspace path and the opening message, read from the session log itself — DSH does not need to be running.
+- "Restore" moves the directory back into its workspace folder and clears the archived mark, so the sidebar row returns immediately.
+- "Delete permanently" and "Empty bin" are the only paths that remove files, both behind a confirmation, and they only touch paths inside the bin.
+
+### Limits
+
+- The whole `~/.dsh/sessions/<workspace key>/<session id>/` directory is moved, so the operation is a same-volume rename and copies nothing.
+- Directories that do not start with `session-` (for example mnemon review data) are not treated as deletable sessions.
+- The bin does not expire automatically; permanent deletion is irreversible.
+
 ## Agent tools
 
-All three modules also register as conversation tools, for use without the GUI:
+All four modules also register as conversation tools, for use without the GUI:
 
 - `sweeper_acl_check` — read-only inspection, returns a verdict and a structured summary.
 - `sweeper_acl_repair` — clears the deny ACE; options match the panel.
@@ -190,13 +218,16 @@ All three modules also register as conversation tools, for use without the GUI:
 - `sweeper_temp_clean` — deletes by name; dry run by default, `dryRun: false` to delete.
 - `sweeper_dev_scan` — lists developer caches with their footprint, cleaning mode and whether the directory can be changed.
 - `sweeper_dev_clean` — cleans by cache id, dry run by default; only ids from the built-in list are accepted.
+- `sweeper_session_delete` — moves one session into the recycle bin (and archives it), returning the summary.
+- `sweeper_session_trash` — `list` the bin, `restore` a session, `purge` one permanently, or `purge-all`.
 
 ## Data and logs
 
 State lives under the DSH config home:
 
 - `~/.dsh/dsh-sweeper/backups/` — JSON backups written before each ACL repair.
-- `~/.dsh/dsh-sweeper/logs/acl.log`, `temp.log`, `dev.log` — JSONL records of repairs, temp cleanups, cache cleanups and cache-directory changes.
+- `~/.dsh/dsh-sweeper/trash/sessions/` — the session recycle bin: one directory per session holding the original session folder and `meta.json`.
+- `~/.dsh/dsh-sweeper/logs/acl.log`, `temp.log`, `dev.log`, `sessions.log` — JSONL records of repairs, temp cleanups, cache cleanups, cache-directory changes and session delete/restore/purge.
 - `~/.dsh/dsh-sweeper/devcache-paths.json` — changed cache directories and their previous values; the environment variable or tool config remains authoritative.
 
 These are never pruned automatically, so the previous permission state of a repaired directory remains available.

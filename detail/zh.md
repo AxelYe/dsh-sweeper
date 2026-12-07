@@ -176,13 +176,41 @@ Go 模块缓存、Maven 本地仓库、NuGet 全局包、conda 包缓存和 Play
 - 支持修改的缓存，点「改目录」后可以输入或浏览一个新目录。保存时插件按工具的方式写入设置：环境变量类工具（uv、bun、deno、NuGet、conda、Playwright、Cargo、Gradle）写入用户级环境变量；npm、pnpm、pip、Go 则调用工具自己的配置命令（`npm config set cache`、`pnpm config set store-dir`、`pip config set global.cache-dir`、`go env -w`），写进这些工具本来就会读取的配置文件。
 - Cargo 与 Gradle 的环境变量指向的是工具主目录，界面会说明缓存实际落在所选目录下的 `registry\cache` 或 `caches`；显示与清理的仍是真实的缓存目录。
 - 修改只对之后启动的工具进程生效，已有缓存文件不会自动搬迁；需要的话可以先把旧目录清空，再让工具在新位置重建。被改过的条目会显示「原目录」，方便回去清理旧缓存。
+- 列表里的路径不是插件写死的默认值：Go（`go env GOCACHE` / `go env GOMODCACHE`）、npm（`npm config get cache`）、pnpm（`pnpm store path`）、pip（`pip config get global.cache-dir`）都会直接问工具本身，所以 `go env -w`、`.npmrc`、`pip.ini` 或版本管理器改过的位置都能被正确识别。
+- 保存后插件会再问工具一次：如果工具报告的实际位置与刚才写入的不一致（例如同名环境变量优先级更高），面板会直接提示工具当前的真实位置，而不是假装成功。
 - 每个被改过的条目会显示「已修改」，点「恢复默认」写回修改前的值；如果修改前没有显式设置，则删除对应的变量或配置项。
 - 工具本身不支持改位置的条目会禁用修改并说明原因：npm 旧版目录（npm 只有一个 cache 配置项）、Yarn 1 旧目录（Yarn 2+ 用项目级缓存）、node-gyp（由 npm 的 devdir 决定）、Electron（缓存根由安装脚本决定）、Maven（只认 settings.xml）。
 - 选择的新目录会被创建；盘符根目录、系统目录与相对路径会被拒绝。
 
+## 模块四：会话回收站
+
+### 删除会话
+
+侧栏每个会话的「…」菜单里多了一项「删除会话」，位置在内置的「归档会话」之前。
+
+- 点它会先弹确认框，写明会删除哪个会话；确认后会话从侧栏消失，并进入插件自己的回收站，不会被立刻物理删除。
+- 侧栏消失用的是 DSH 支持的「归档」语义：会话目录被移动到回收站后，同时把该会话标记为已归档；恢复时再把归档标记撤回。这样不会破坏 `workspace.json` 里的工作区结构。
+- 正在打开或正在运行的会话无法移动（Windows 会返回占用错误），界面会提示先切换到其他会话。
+- 删除动作会记录到 `~/.dsh/dsh-sweeper/logs/sessions.log`。
+
+### 回收站
+
+工作台第四个模块就是回收站，侧栏入口的角标显示当前回收站里的会话数。
+
+- 列表显示会话标题、所属工作区、删除时间、最后活动时间与占用大小。
+- 点「展开」可以看到会话 ID、事件数、轮次、创建时间、工作区路径与开场内容摘要；摘要来自会话日志本身，不需要 DSH 启动。
+- 「恢复」把会话目录移回原来的工作区目录，并撤回归档标记，侧栏随即重新出现该会话。
+- 「彻底删除」与「清空回收站」才会真正删除磁盘文件，删除前都有确认框；彻底删除只作用于回收站目录内部。
+
+### 边界
+
+- 插件移动的是 `~/.dsh/sessions/<工作区键>/<会话 id>/` 整个目录，同盘改名因此很快，也不会复制会话日志。
+- 不是 `session-` 开头的目录（例如 mnemon 的评审数据）不会被识别为可删除会话。
+- 回收站没有自动过期清空，容量由你自己掌握；彻底删除后无法恢复。
+
 ## Agent 工具
 
-除了面板，这三个模块也注册为对话工具，方便在不打开 GUI 时使用：
+除了面板，这四个模块也注册为对话工具，方便在不打开 GUI 时使用：
 
 - `sweeper_acl_check`：只读检查，返回结论文本和结构化摘要。
 - `sweeper_acl_repair`：清除拒绝项，可选项与面板一致。
@@ -190,13 +218,16 @@ Go 模块缓存、Maven 本地仓库、NuGet 全局包、conda 包缓存和 Play
 - `sweeper_temp_clean`：按名称清理，默认试运行，需要显式传 `dryRun: false` 才真正删除。
 - `sweeper_dev_scan`：列出各开发工具缓存的占用、清理方式与是否可改目录。
 - `sweeper_dev_clean`：按缓存标识清理，默认试运行；只接受内置清单里的标识。
+- `sweeper_session_delete`：把一个会话移入回收站（同时归档），返回结果与会话摘要。
+- `sweeper_session_trash`：`list` 查看回收站，`restore` 恢复，`purge` 彻底删除单个，`purge-all` 清空回收站。
 
 ## 数据与日志
 
 工具的状态都放在 DSH 配置目录下：
 
 - `~/.dsh/dsh-sweeper/backups/`：每次 ACL 修复前写入的 JSON 备份。
-- `~/.dsh/dsh-sweeper/logs/acl.log`、`temp.log`、`dev.log`：修复、临时清理、开发缓存清理与缓存目录修改的 JSONL 记录。
+- `~/.dsh/dsh-sweeper/trash/sessions/`：会话回收站，每个会话一个目录，内含原样的会话目录与 `meta.json`。
+- `~/.dsh/dsh-sweeper/logs/acl.log`、`temp.log`、`dev.log`、`sessions.log`：修复、临时清理、开发缓存清理、缓存目录修改与会话删除/恢复/彻底删除的 JSONL 记录。
 - `~/.dsh/dsh-sweeper/devcache-paths.json`：改过的缓存目录与修改前的值；真正的设置仍以环境变量或工具配置为准。
 
 这些文件不会自动清理，方便回溯某次修改前的权限状态。

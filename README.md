@@ -5,6 +5,7 @@
 1. **Windows workspace ACL** — the residual `(D;CI;0x40;;;WD)` deny ACE (deny Everyone `FILE_DELETE_CHILD`, inherited into subdirectories) written by older `sandbox-windows-acl` builds. It blocks wrangler, esbuild, git and IDE saves, persists across sessions, and makes rewriting an existing output file fail with `Access is denied`.
 2. **System temp trees** — the sandbox, spill, change-recorder, subprocess and skill temp directories DSH leaves in `%TEMP%` and does not reclaim reliably.
 3. **Developer caches** — the multi-gigabyte stores kept by uv, pnpm, npm, Yarn, bun, pip, Go, Cargo, Gradle, Maven, NuGet, conda, Playwright, node-gyp and Electron.
+4. **Session recycle bin** — a delete action in the sidebar session menu that moves a session into a plugin-managed bin instead of deleting it, with restore and permanent delete.
 
 ## Install
 
@@ -44,15 +45,18 @@ Each cache row offers **Change** when the tool honours a relocation, and shows *
 
 Changes affect only processes started afterwards; existing caches are not moved, and a changed row keeps showing its previous directory. Entries track their previous value in `~/.dsh/dsh-sweeper/devcache-paths.json`, so **Restore default** writes it back — or deletes the variable/keys when there was none. Maven (settings.xml only), the Yarn 1 legacy directory, npm's roaming directory, node-gyp and Electron are disabled with a reason.
 
+Cache locations are read from the tools themselves rather than from built-in defaults: `go env GOCACHE`, `go env GOMODCACHE`, `npm config get cache`, `pnpm store path`, `pip config get global.cache-dir`. After saving, the plugin asks the tool again and reports the tool's real path if something (a same-named environment variable, another config layer) still overrides the change.
+
 ## Layout
 
 | Path | Purpose |
 | --- | --- |
-| `index.js` | Host plugin: authenticated HTTP routes under `/dsh-sweeper` plus the six tools |
-| `client.js` | Web workbench: keyed `main` panel, sidebar entry, three modules |
+| `index.js` | Host plugin: authenticated HTTP routes under `/dsh-sweeper` plus the eight tools |
+| `client.js` | Web workbench: keyed `main` panel, sidebar entry, four modules, session menu item and confirm dialog |
 | `lib/acl.js` | ACL inspection, repair orchestration, DACL backup |
 | `lib/temp.js` | Temp scanning, classification, safe deletion, shared tree helpers |
 | `lib/devcache.js` | Developer cache catalogue, path guards, scan and clean |
+| `lib/sessions.js` | Session log reader, trash move/restore/purge |
 | `lib/powershell.js` | PowerShell bridge (JSON over a temp file, no shell quoting) |
 | `lib/ps/*.ps1` | ACL inspection and repair scripts |
 | `locale/` | Plugin metadata (title, description, detail page) |
@@ -63,4 +67,5 @@ Changes affect only processes started afterwards; existing caches are not moved,
 - Detection uses Windows ACE objects, not `icacls` text or SDDL strings.
 - Capability SIDs (`S-1-4-*`) are never removed: they are the modern, correct sandbox confinement mechanism.
 - Nothing is deleted without explicit confirmation; the temp cleaner re-checks each entry's age immediately before removing it.
+- Session deletion moves the whole session directory inside `~/.dsh/dsh-sweeper/trash/sessions` and hides the row through DSH's supported archive flag; restore reverts both. There is no host API for removing a session, so the on-disk move is the only mechanism.
 - Never round-trip these sources through Windows PowerShell `Get-Content`/`Set-Content`: PowerShell 5.1 decodes UTF-8 as GBK and corrupts every Chinese string. Use an editor or a UTF-8-aware tool.

@@ -196,6 +196,53 @@ window.__ModuleLoader__.load({
         devPathUnsupportedHint: '该工具不支持修改缓存目录',
         devPathNeedsAbs: '请填写绝对路径',
 
+        modSessions: '会话回收站',
+        modSessionsHint: '恢复或彻底删除已删除的会话',
+        sessDeleteMenu: '删除会话',
+        sessDeleteTitle: '删除会话',
+        sessDeleteIntro: '会话不会被立即删除，而是移入「DSH 清道夫」的会话回收站，之后可以恢复或彻底删除。',
+        sessDeleteTarget: '会话',
+        sessDeleteWorkdir: 'DSH 使用会话时无法移动，请先切换到其他会话。',
+        sessDeleteCancel: '取消',
+        sessDeleteRun: '移入回收站',
+        sessDeleting: '正在移入回收站…',
+        sessRestore: '恢复',
+        sessRestoring: '恢复中…',
+        sessPurge: '彻底删除',
+        sessPurging: '删除中…',
+        sessPurgeAll: '清空回收站',
+        sessPurgeTitle: '彻底删除会话',
+        sessPurgeIntro: '这项操作会从磁盘上永久删除会话数据，无法撤销。',
+        sessPurgeAllTitle: '清空会话回收站',
+        sessPurgeAllIntro: '回收站里的所有会话都会被永久删除，无法撤销。',
+        sessTrashHead: '会话回收站',
+        sessTrashHint: '删除的会话暂存在这里。可以恢复到原工作区，也可以彻底删除释放空间。',
+        sessRefresh: '刷新',
+        sessEmpty: '回收站是空的。在左栏会话菜单里选择「删除会话」即可把会话移到这里。',
+        sessCount: '{count} 个会话',
+        sessBinCount: '回收站会话数',
+        sessRestored: '已恢复会话「{title}」',
+        sessPurged: '已彻底删除会话，释放 {size}',
+        sessPurgedAll: '已清空回收站，释放 {size}',
+        sessDeleteDone: '已把会话移入回收站',
+        sessWorkspace: '工作区',
+        sessDeletedAt: '删除时间',
+        sessLastActive: '最后活动',
+        sessCreatedAt: '创建时间',
+        sessSize: '大小',
+        sessEvents: '事件',
+        sessTurns: '轮次',
+        sessPreview: '开头内容',
+        sessDetail: '会话详情',
+        sessDetailHint: '点击会话行展开查看事件数、轮次、开头内容与路径',
+        sessMissing: '数据缺失',
+        sessInUse: '会话正在使用中',
+        sessFailed: '操作失败',
+        sessRestoreDone: '已恢复会话',
+        sessOpen: '展开',
+        sessClose: '收起',
+        sessTitleFallback: '(无标题会话)',
+
         pickerTitle: '选择目录',
         pickerUp: '上级',
         pickerPick: '选择此目录',
@@ -383,6 +430,53 @@ window.__ModuleLoader__.load({
         devPathUnsupportedHint: 'This tool cannot relocate its cache',
         devPathNeedsAbs: 'Enter an absolute path',
 
+        modSessions: 'Session bin',
+        modSessionsHint: 'Restore or permanently delete removed sessions',
+        sessDeleteMenu: 'Delete session',
+        sessDeleteTitle: 'Delete session',
+        sessDeleteIntro: 'The session is not deleted immediately. It moves into the DSH Sweeper session bin, where it can be restored or permanently deleted.',
+        sessDeleteTarget: 'Session',
+        sessDeleteWorkdir: 'A session in use cannot be moved. Switch to another session first.',
+        sessDeleteCancel: 'Cancel',
+        sessDeleteRun: 'Move to bin',
+        sessDeleting: 'Moving to bin…',
+        sessRestore: 'Restore',
+        sessRestoring: 'Restoring…',
+        sessPurge: 'Delete forever',
+        sessPurging: 'Deleting…',
+        sessPurgeAll: 'Empty bin',
+        sessPurgeTitle: 'Delete session permanently',
+        sessPurgeIntro: 'This permanently removes the session data from disk and cannot be undone.',
+        sessPurgeAllTitle: 'Empty session bin',
+        sessPurgeAllIntro: 'Every session in the bin is permanently deleted. This cannot be undone.',
+        sessTrashHead: 'Session bin',
+        sessTrashHint: 'Deleted sessions wait here. Restore one to its workspace, or delete it for good to free space.',
+        sessRefresh: 'Refresh',
+        sessEmpty: 'The bin is empty. Choose "Delete session" in the sidebar session menu to move one here.',
+        sessCount: '{count} sessions',
+        sessBinCount: 'Sessions in bin',
+        sessRestored: 'Restored "{title}"',
+        sessPurged: 'Session deleted, {size} freed',
+        sessPurgedAll: 'Bin emptied, {size} freed',
+        sessDeleteDone: 'Session moved to the bin',
+        sessWorkspace: 'Workspace',
+        sessDeletedAt: 'Deleted',
+        sessLastActive: 'Last active',
+        sessCreatedAt: 'Created',
+        sessSize: 'Size',
+        sessEvents: 'Events',
+        sessTurns: 'Turns',
+        sessPreview: 'Opening text',
+        sessDetail: 'Session details',
+        sessDetailHint: 'Click a row to expand events, turns, opening text and paths',
+        sessMissing: 'Data missing',
+        sessInUse: 'Session is in use',
+        sessFailed: 'Operation failed',
+        sessRestoreDone: 'Session restored',
+        sessOpen: 'Expand',
+        sessClose: 'Collapse',
+        sessTitleFallback: '(untitled session)',
+
         pickerTitle: 'Choose a directory',
         pickerUp: 'Up',
         pickerPick: 'Use this directory',
@@ -538,6 +632,26 @@ window.__ModuleLoader__.load({
 .swp-cache[data-risk="costly"] .swp-cache-title b{color:#fcd34d}
 .swp-cache[data-state="blocked"]{opacity:.62}
 .swp-cache-list{padding:2px 0}
+.swp-menu-item{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-primary,#e9ecf1);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.swp-menu-item:hover{background:var(--dsw-alias-bg-layer-2,#242832)}
+.swp-menu-item svg{flex:none;opacity:.8}
+.swp-muted{margin:0;color:var(--dsw-alias-label-tertiary,#8b93a3);font-size:12px;line-height:1.7}
+.swp-kv{display:flex;align-items:baseline;gap:10px;padding:4px 0;font-size:12.5px}
+.swp-kv > span{flex:none;min-width:96px;color:var(--dsw-alias-label-tertiary,#8b93a3)}
+.swp-kv > b{font-weight:600;word-break:break-all}
+.swp-kv-block{flex-direction:column;gap:4px}
+.swp-kv-block > p{width:100%}
+.swp-trash-list{display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.swp-trash{border:1px solid var(--dsw-alias-border-l1,#2a2f3a);border-radius:10px;background:var(--dsw-alias-bg-layer-1,#1d2129);overflow:hidden}
+.swp-trash[data-open="1"]{border-color:#3d5bd6}
+.swp-trash-main{padding:12px 14px}
+.swp-trash-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.swp-trash-title{font-size:13px;font-weight:650}
+.swp-trash-size{margin-left:auto;color:var(--dsw-alias-label-secondary,#b6bdca);font-size:11.5px}
+.swp-trash-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:var(--dsw-alias-label-tertiary,#8b93a3);font-size:11.5px}
+.swp-trash-detail{padding:10px 14px 14px;border-top:1px dashed var(--dsw-alias-border-l1,#2a2f3a);background:var(--dsw-alias-bg-layer-2,#20242d)}
+.swp-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;font-size:10.5px;background:rgba(148,163,184,.14);color:#cbd5e1}
+.swp-tag[data-tone="warn"]{background:rgba(251,191,36,.16);color:#fcd34d}
 @media (max-width: 900px){
   .swp-body{flex-direction:column}
   .swp-rail{width:auto;flex:none;border-right:none;border-bottom:1px solid var(--dsw-alias-border-l1,#24262c);flex-direction:row;overflow-x:auto;padding:8px}
@@ -652,6 +766,10 @@ window.__ModuleLoader__.load({
       devScan: (payload) => apiRequest('/api/dev/scan', { method: 'POST', body: payload ?? {} }),
       devClean: (payload) => apiRequest('/api/dev/clean', { method: 'POST', body: payload }),
       devPath: (payload) => apiRequest('/api/dev/path', { method: 'POST', body: payload }),
+      sessionTrash: () => apiRequest('/api/sessions/trash'),
+      sessionDelete: (payload) => apiRequest('/api/sessions/delete', { method: 'POST', body: payload }),
+      sessionRestore: (payload) => apiRequest('/api/sessions/restore', { method: 'POST', body: payload }),
+      sessionPurge: (payload) => apiRequest('/api/sessions/purge', { method: 'POST', body: payload }),
       reveal: (target) => apiRequest('/api/reveal', { method: 'POST', body: { path: target } }),
     }
 
@@ -745,6 +863,15 @@ window.__ModuleLoader__.load({
         h('path', { key: 'a', d: 'M4.5 7.5 12 3.8l7.5 3.7L12 11.2 4.5 7.5z' }),
         h('path', { key: 'b', d: 'M4.5 12 12 15.7l7.5-3.7' }),
         h('path', { key: 'c', d: 'M4.5 16.5 12 20.2l7.5-3.7' }),
+      ])
+
+    const RecycleIcon = (props) =>
+      h(Icon, props, [
+        h('path', { key: 'a', d: 'M6.2 9.2 5 13.4' }),
+        h('path', { key: 'b', d: 'M4.4 12.2 3 13.6l1.9 1.2' }),
+        h('path', { key: 'c', d: 'M9.6 5.4h9.2l-1.2 13H8.2z' }),
+        h('path', { key: 'd', d: 'M8.2 9h11.6' }),
+        h('path', { key: 'e', d: 'M11.2 12.2v3.4M14.8 12.2v3.4' }),
       ])
 
     /* ------------------------------------------------------------- primitives */
@@ -1865,11 +1992,15 @@ window.__ModuleLoader__.load({
         setPathBusy(true)
         setPathError(null)
         try {
-          await api.devPath({ id: pathEdit.id, dir: pathDir })
+          const result = await api.devPath({ id: pathEdit.id, dir: pathDir })
           const name = pickLabel(pathEdit.label, lang)
           setPathEdit(null)
           setPathPicker(false)
-          setPathNotice({ tone: 'ok', text: t('devPathDone').replace('{name}', name) })
+          if (result?.warning) {
+            setPathNotice({ tone: 'warn', text: String(result.warning) })
+          } else {
+            setPathNotice({ tone: 'ok', text: t('devPathDone').replace('{name}', name) })
+          }
           await scan()
         } catch (cause) {
           setPathError(String(cause?.message ?? cause))
@@ -2182,6 +2313,301 @@ window.__ModuleLoader__.load({
       return id
     }
 
+    /* --------------------------------------------------------- session module */
+
+    let getTranslator = () => (key) => key
+
+    /** Session-menu requests: the menu item only records a request, the overlay dialog owns the flow. */
+    const deleteRequest = {
+      current: null,
+      listeners: new Set(),
+      push(request) {
+        this.current = request
+        this.notify()
+      },
+      clear() {
+        this.current = null
+        this.notify()
+      },
+      subscribe(listener) {
+        this.listeners.add(listener)
+        return () => this.listeners.delete(listener)
+      },
+      notify() {
+        for (const listener of [...this.listeners]) {
+          try {
+            listener()
+          } catch {
+            // ignore listener failures
+          }
+        }
+      },
+    }
+
+    function useDeleteRequest() {
+      const [, bump] = useState(0)
+      useEffect(() => deleteRequest.subscribe(() => bump((value) => value + 1)), [])
+      return deleteRequest.current
+    }
+
+    /** Fires when the bin changed elsewhere (the session menu deletes without the module open). */
+    const trashBus = {
+      listeners: new Set(),
+      subscribe(listener) {
+        this.listeners.add(listener)
+        return () => this.listeners.delete(listener)
+      },
+      notify() {
+        for (const listener of [...this.listeners]) {
+          try {
+            listener()
+          } catch {
+            // ignore listener failures
+          }
+        }
+      },
+    }
+
+    function DeleteSessionMenuItem(props) {
+      const [, setMenuOpen] = props.useMenuOpenState()
+      const t = getTranslator()
+      return h(
+        'button',
+        {
+          type: 'button',
+          role: 'menuitem',
+          className: 'swp-menu-item',
+          onClick: () => {
+            setMenuOpen(false)
+            deleteRequest.push({ sessionId: props.sessionId, title: props.displayTitle })
+          },
+        },
+        h(TrashIcon, { size: 14 }),
+        h('span', null, t('sessDeleteMenu')),
+      )
+    }
+
+    function DeleteSessionDialog({ sessions }) {
+      const request = useDeleteRequest()
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState(null)
+      const t = getTranslator()
+      if (!request) return null
+      const close = () => {
+        if (busy) return
+        setError(null)
+        deleteRequest.clear()
+      }
+      const confirm = async () => {
+        setBusy(true)
+        setError(null)
+        try {
+          await api.sessionDelete({ sessionId: request.sessionId, title: request.title })
+          deleteRequest.clear()
+          trashBus.notify()
+          try {
+            await sessions?.refresh?.()
+          } catch {
+            // a refresh failure must not undo the move
+          }
+        } catch (err) {
+          setError(String(err?.message ?? err))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(
+        Modal,
+        {
+          title: t('sessDeleteTitle'),
+          icon: h(TrashIcon, { size: 16 }),
+          onClose: close,
+          footer: h(
+            React.Fragment,
+            null,
+            h(Button, { ghost: true, disabled: busy, onClick: close }, t('sessDeleteCancel')),
+            h(Button, { danger: true, disabled: busy, onClick: confirm }, busy ? t('sessDeleting') : t('sessDeleteRun')),
+          ),
+        },
+        h('p', { className: 'swp-muted' }, t('sessDeleteIntro')),
+        h('div', { className: 'swp-kv' }, h('span', null, t('sessDeleteTarget')), h('b', null, request.title || request.sessionId)),
+        h('p', { className: 'swp-muted' }, t('sessDeleteWorkdir')),
+        error ? h(Banner, { tone: 'error', title: t('sessFailed') }, error) : null,
+      )
+    }
+
+    function SessionTrashModule({ onSignal }) {
+      const { t } = useWorkbench()
+      const [report, setReport] = useState(null)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState(null)
+      const [notice, setNotice] = useState(null)
+      const [expanded, setExpanded] = useState(null)
+      const [confirm, setConfirm] = useState(null)
+      const [working, setWorking] = useState(null)
+
+      const load = useCallback(async () => {
+        setBusy(true)
+        setError(null)
+        try {
+          setReport(await api.sessionTrash())
+        } catch (err) {
+          setError(String(err?.message ?? err))
+        } finally {
+          setBusy(false)
+        }
+      }, [])
+
+      useEffect(() => {
+        load()
+      }, [load])
+
+      useEffect(() => trashBus.subscribe(() => load()), [load])
+
+      useEffect(() => {
+        if (!onSignal) return
+        const count = report?.count ?? 0
+        onSignal(count > 0 ? { tone: 'warn', text: String(count) } : { tone: 'ok', text: '0' })
+      }, [report?.count, onSignal])
+
+      const restore = async (entry) => {
+        setWorking(entry.sessionId)
+        setError(null)
+        try {
+          await api.sessionRestore({ sessionId: entry.sessionId })
+          setNotice(t('sessRestored', { title: entry.title || entry.sessionId }))
+          await load()
+        } catch (err) {
+          setError(String(err?.message ?? err))
+        } finally {
+          setWorking(null)
+        }
+      }
+
+      const purge = async (target) => {
+        setConfirm(null)
+        setWorking(target?.sessionId ?? 'all')
+        setError(null)
+        try {
+          const result = target ? await api.sessionPurge({ sessionId: target.sessionId }) : await api.sessionPurge({ all: true })
+          const freed = formatBytes(result.bytes ?? 0)
+          setNotice(target ? t('sessPurged', { size: freed }) : t('sessPurgedAll', { size: freed }))
+          await load()
+        } catch (err) {
+          setError(String(err?.message ?? err))
+        } finally {
+          setWorking(null)
+        }
+      }
+
+      const entries = report?.entries ?? []
+
+      return h(
+        'div',
+        { className: 'swp-main' },
+        h(
+          Card,
+          null,
+          h(CardHead, {
+            title: t('sessTrashHead'),
+            icon: h(RecycleIcon, { size: 16 }),
+            right: h(
+              'div',
+              { className: 'swp-row' },
+              h(Button, { small: true, ghost: true, onClick: load, disabled: busy }, t('sessRefresh')),
+              h(Button, { small: true, danger: true, onClick: () => setConfirm({ kind: 'all' }), disabled: busy || entries.length === 0 }, t('sessPurgeAll')),
+            ),
+          }),
+          h('p', { className: 'swp-muted' }, t('sessTrashHint')),
+          report
+            ? h(
+                'div',
+                { className: 'swp-stats' },
+                stat(t('sessBinCount'), String(report.count ?? 0)),
+                stat(t('sessSize'), formatBytes(report.bytes ?? 0)),
+              )
+            : null,
+          error ? h(Banner, { tone: 'error', title: t('sessFailed') }, error) : null,
+          notice ? h(Banner, { tone: 'ok', title: notice }) : null,
+          busy && !report ? h(Spinner, { label: t('pickerLoading') }) : null,
+          entries.length === 0 && report && !busy ? h('p', { className: 'swp-muted' }, t('sessEmpty')) : null,
+          entries.length > 0
+            ? h(
+                'div',
+                { className: 'swp-trash-list' },
+                entries.map((entry) => renderTrashRow(entry)),
+              )
+            : null,
+        ),
+        confirm
+          ? h(
+              Modal,
+              {
+                title: confirm.kind === 'all' ? t('sessPurgeAllTitle') : t('sessPurgeTitle'),
+                icon: h(TrashIcon, { size: 16 }),
+                onClose: () => setConfirm(null),
+                footer: h(
+                  React.Fragment,
+                  null,
+                  h(Button, { ghost: true, onClick: () => setConfirm(null) }, t('sessDeleteCancel')),
+                  h(Button, { danger: true, onClick: () => purge(confirm.kind === 'all' ? null : confirm.entry) }, t('sessPurge')),
+                ),
+              },
+              h('p', { className: 'swp-muted' }, confirm.kind === 'all' ? t('sessPurgeAllIntro') : t('sessPurgeIntro')),
+              confirm.kind === 'all'
+                ? h('div', { className: 'swp-kv' }, h('span', null, t('sessCount', { count: entries.length })), h('b', null, formatBytes(report?.bytes ?? 0)))
+                : h('div', { className: 'swp-kv' }, h('span', null, t('sessDeleteTarget')), h('b', null, confirm.entry.title || confirm.entry.sessionId)),
+            )
+          : null,
+      )
+
+      function renderTrashRow(entry) {
+        const open = expanded === entry.sessionId
+        const title = entry.title || entry.logTitle || t('sessTitleFallback')
+        return h(
+          'div',
+          { className: 'swp-trash', key: entry.sessionId, 'data-open': open ? '1' : undefined },
+          h(
+            'div',
+            { className: 'swp-trash-main' },
+            h(
+              'div',
+              { className: 'swp-trash-head' },
+              h('b', { className: 'swp-trash-title' }, title),
+              entry.intact === false ? h('span', { className: 'swp-tag', 'data-tone': 'warn' }, t('sessMissing')) : null,
+              h('span', { className: 'swp-trash-size swp-mono' }, formatBytes(entry.bytes ?? 0)),
+            ),
+            h(
+              'div',
+              { className: 'swp-trash-meta' },
+              h('span', null, t('sessWorkspace') + '：' + (entry.workspacePath || entry.workspaceTitle || '—')),
+              h('span', null, t('sessDeletedAt') + '：' + formatTime(entry.deletedAt)),
+              h('span', null, t('sessLastActive') + '：' + formatTime(entry.updatedAt ?? entry.createdAt)),
+            ),
+            h(
+              'div',
+              { className: 'swp-row', style: { marginTop: 8 } },
+              h(Button, { small: true, ghost: true, onClick: () => setExpanded(open ? null : entry.sessionId) }, open ? t('sessClose') : t('sessOpen')),
+              h(Button, { small: true, primary: true, onClick: () => restore(entry), disabled: working === entry.sessionId }, working === entry.sessionId ? t('sessRestoring') : t('sessRestore')),
+              h(Button, { small: true, danger: true, onClick: () => setConfirm({ kind: 'one', entry }), disabled: working === entry.sessionId }, t('sessPurge')),
+            ),
+          ),
+          open
+            ? h(
+                'div',
+                { className: 'swp-trash-detail' },
+                h('div', { className: 'swp-kv' }, h('span', null, t('sessDetail')), h('b', null, entry.sessionId)),
+                h('div', { className: 'swp-kv' }, h('span', null, t('sessEvents')), h('b', null, String(entry.events ?? '—'))),
+                h('div', { className: 'swp-kv' }, h('span', null, t('sessTurns')), h('b', null, String(entry.turns ?? '—'))),
+                h('div', { className: 'swp-kv' }, h('span', null, t('sessCreatedAt')), h('b', null, formatTime(entry.createdAt))),
+                h('div', { className: 'swp-kv' }, h('span', null, t('sessWorkspace')), h('b', { className: 'swp-mono' }, entry.workspacePath || entry.cwd || '—')),
+                entry.preview ? h('div', { className: 'swp-kv swp-kv-block' }, h('span', null, t('sessPreview')), h('p', { className: 'swp-muted' }, entry.preview)) : null,
+              )
+            : null,
+        )
+      }
+    }
+
     /* -------------------------------------------------------------- workbench */
 
     function Workbench() {
@@ -2199,6 +2625,7 @@ window.__ModuleLoader__.load({
       const aclSignal = signals.acl ?? { tone: 'idle', text: '—' }
       const tempSignal = signals.temp ?? { tone: 'idle', text: '—' }
       const devSignal = signals.dev ?? { tone: 'idle', text: '—' }
+      const sessionsSignal = signals.sessions ?? { tone: 'idle', text: '—' }
 
       return h(
         'div',
@@ -2252,6 +2679,14 @@ window.__ModuleLoader__.load({
               badge: devSignal.tone === 'idle' ? null : devSignal,
               onClick: () => setPage('dev'),
             }),
+            railButton({
+              active: page === 'sessions',
+              icon: h(RecycleIcon, { size: 16 }),
+              name: t('modSessions'),
+              hint: t('modSessionsHint'),
+              badge: sessionsSignal.tone === 'idle' ? null : sessionsSignal,
+              onClick: () => setPage('sessions'),
+            }),
             h('div', { className: 'swp-rail-note' }, t('railMore')),
           ),
           h(
@@ -2261,7 +2696,9 @@ window.__ModuleLoader__.load({
               ? h(AclModule, { onSignal: (value) => signal('acl', value) })
               : page === 'temp'
                 ? h(TempModule, { onSignal: (value) => signal('temp', value) })
-                : h(DevModule, { onSignal: (value) => signal('dev', value) }),
+              : page === 'dev'
+                ? h(DevModule, { onSignal: (value) => signal('dev', value) })
+                : h(SessionTrashModule, { onSignal: (value) => signal('sessions', value) }),
           ),
         ),
       )
@@ -2328,7 +2765,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale'],
+      inject: ['slots', 'locale', 'sessions'],
       apply(ctx) {
         ensureStyles()
 
@@ -2355,6 +2792,27 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('main', function* () {
           yield ctx.slots.register({ name: 'main', key: PANEL_ID }, () => h(Shell, { makeTranslator }))
         })
+
+        getTranslator = () => makeTranslator()
+
+        ctx.slots.inject('sidebar.workspaces.session.menu.item', () =>
+          ctx.slots.register(
+            {
+              name: 'sidebar.workspaces.session.menu.item',
+              id: 'dsh-sweeper-session-delete',
+              order: 40,
+              label: () => getTranslator()('sessDeleteMenu'),
+            },
+            DeleteSessionMenuItem,
+          ),
+        )
+
+        ctx.slots.inject('shell.overlay', () =>
+          ctx.slots.register(
+            { name: 'shell.overlay', id: 'dsh-sweeper-session-delete-confirm' },
+            () => h(DeleteSessionDialog, { sessions: ctx.sessions }),
+          ),
+        )
 
         ctx.slots.inject('sidebar.panellist', () =>
           ctx.slots.register(

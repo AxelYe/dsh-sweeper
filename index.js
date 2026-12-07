@@ -20,6 +20,13 @@ import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { describeInspection, inspectDirectory, normalizeDir, repairDirectory } from './lib/acl.js'
 import { cleanDevCaches, clearCachePath, describeDevScan, scanDevCaches, setCachePath } from './lib/devcache.js'
+import {
+  deleteSession,
+  listTrash,
+  purgeAll,
+  purgeSession,
+  restoreSession,
+} from './lib/sessions.js'
 import { cleanTemp, scanTemp, tempRoot } from './lib/temp.js'
 import {
   appendLog,
@@ -49,6 +56,18 @@ export async function apply(ctx, config) {
   const prefix = typeof config?.prefix === 'string' && config.prefix.startsWith('/') ? config.prefix : PREFIX
   const isWindows = process.platform === 'win32'
 
+  // The durable workspace registry is what keeps a Session row in the sidebar; hiding a
+  // deleted Session therefore goes through its supported archive/unarchive operations
+  // instead of editing DSH's storage files behind its back.
+  let workspaceRegistry
+  ctx.inject(['workspaceRegistry'], (registryCtx) => {
+    const registry = registryCtx.workspaceRegistry
+    workspaceRegistry = registry
+    registryCtx.effect(() => () => {
+      if (workspaceRegistry === registry) workspaceRegistry = undefined
+    })
+  })
+
   ctx.inject(['webServer'], (webCtx) => {
     const disposer = webCtx.webServer.register({
       kind: 'prefix',
@@ -56,7 +75,7 @@ export async function apply(ctx, config) {
       auth: 'required',
       handler: async (req, res) => {
         try {
-          await route(req, res, { prefix, isWindows })
+          await route(req, res, { prefix, isWindows, workspaceRegistry: () => workspaceRegistry })
         } catch (error) {
           sendJson(res, 500, { ok: false, error: String(error?.message ?? error) })
         }
@@ -96,6 +115,7 @@ async function route(req, res, context) {
       storageDir: path.join(dshHome(), 'dsh-sweeper'),
       user: process.env.USERNAME ?? '',
       hostname: process.env.COMPUTERNAME ?? '',
+      sessionRegistry: Boolean(context.workspaceRegistry?.()),
     })
     return
   }
@@ -201,6 +221,76 @@ async function route(req, res, context) {
       dir: body.dir ?? null,
       ok: result.ok !== false,
       error: result.error ?? null,
+    })
+    sendJson(res, result.ok === false ? 400 : 200, result)
+    return
+  }
+
+  if (rest === '/api/sessions/trash' && method === 'GET') {
+    sendJson(res, 200, await listTrash())
+    return
+  }
+
+  if (rest === '/api/sessions/delete' && method === 'POST') {
+    const body = await readJsonBody(req)
+    const result = await deleteSession({
+      sessionId: body.sessionId,
+      title: body.title,
+      workspaceTitle: body.workspaceTitle,
+      preview: body.preview,
+    })
+    if (result.ok !== false) {
+      try {
+        await context.workspaceRegistry()?.archiveSession(result.entry.sessionId)
+      } catch (error) {
+        // Roll back so the Session is never hidden without its log living in our bin.
+        await restoreSession(result.entry.sessionId)
+        const message = `DSH 未接受隐藏该会话的请求，已撤回：${String(error?.message ?? error)}`
+        await appendLog('sessions.log', { action: 'delete', sessionId: String(body.sessionId ?? ''), ok: false, error: message })
+        sendJson(res, 400, { ok: false, error: message })
+        return
+      }
+    }
+    await appendLog('sessions.log', {
+      action: 'delete',
+      sessionId: String(body.sessionId ?? ''),
+      ok: result.ok !== false,
+      error: result.ok === false ? result.error : null,
+      bytes: result.ok === true ? result.entry.bytes : null,
+    })
+    sendJson(res, result.ok === false ? 400 : 200, result)
+    return
+  }
+
+  if (rest === '/api/sessions/restore' && method === 'POST') {
+    const body = await readJsonBody(req)
+    const result = await restoreSession(body.sessionId)
+    if (result.ok !== false) {
+      try {
+        await context.workspaceRegistry()?.unarchiveSession(result.sessionId)
+      } catch (error) {
+        // The log is already back; the Session stays archived until the next archive toggle.
+        await appendLog('sessions.log', { action: 'restore', sessionId: result.sessionId, ok: false, error: String(error?.message ?? error) })
+      }
+    }
+    await appendLog('sessions.log', {
+      action: 'restore',
+      sessionId: String(body.sessionId ?? ''),
+      ok: result.ok !== false,
+      error: result.ok === false ? result.error : null,
+    })
+    sendJson(res, result.ok === false ? 400 : 200, result)
+    return
+  }
+
+  if (rest === '/api/sessions/purge' && method === 'POST') {
+    const body = await readJsonBody(req)
+    const result = body.all === true ? await purgeAll() : await purgeSession(body.sessionId)
+    await appendLog('sessions.log', {
+      action: body.all === true ? 'purge-all' : 'purge',
+      sessionId: body.all === true ? null : String(body.sessionId ?? ''),
+      ok: result.ok !== false,
+      bytes: result.bytes ?? null,
     })
     sendJson(res, result.ok === false ? 400 : 200, result)
     return
@@ -490,5 +580,75 @@ function buildTools(context) {
         return { text: lines.join('\n') }
       },
     },
+    {
+      name: 'sweeper_session_delete',
+      description:
+        'Move one DSH Session out of the live tree into the dsh-sweeper recycle bin instead of deleting it for good. The Session directory is renamed under the DSH home, so it disappears from the sidebar and can be restored later from the plugin workbench. Refuses while the Session is in use.',
+      parameters: {
+        type: 'object',
+        properties: {
+          sessionId: { type: 'string', description: 'Session id, e.g. "session-1f0c…".' },
+          title: { type: 'string', description: 'Display title to record in the bin (optional; derived from the log otherwise).' },
+        },
+        required: ['sessionId'],
+      },
+      output: TEXT_OUTPUT,
+      async execute(args) {
+        const result = await deleteSession({ sessionId: args?.sessionId, title: args?.title })
+        if (result.ok === false) return { text: `未删除：${result.error}` }
+        const entry = result.entry
+        return {
+          text: [
+            `已移入回收站：${entry.title}`,
+            `会话：${entry.sessionId}`,
+            entry.workspacePath ? `工作区：${entry.workspacePath}` : null,
+            `大小：${formatBytes(entry.bytes)} · 事件 ${entry.events} · 轮次 ${entry.turns}`,
+            '可在「DSH 清道夫 → 会话回收站」恢复或彻底删除。',
+          ].filter(Boolean).join('\n'),
+        }
+      },
+    },
+    {
+      name: 'sweeper_session_trash',
+      description:
+        'Inspect or act on the dsh-sweeper Session recycle bin. action "list" (default) reports every trashed Session with its workspace, title, times and size; "restore" puts one back; "purge" deletes one for good; "purge-all" empties the bin.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['list', 'restore', 'purge', 'purge-all'], description: 'Operation to perform; defaults to list.' },
+          sessionId: { type: 'string', description: 'Required for restore and purge.' },
+        },
+      },
+      output: TEXT_OUTPUT,
+      async execute(args) {
+        const action = String(args?.action ?? 'list')
+        if (action === 'restore') {
+          const result = await restoreSession(args?.sessionId)
+          return { text: result.ok === false ? `恢复失败：${result.error}` : `已恢复会话 ${result.sessionId}` }
+        }
+        if (action === 'purge') {
+          const result = await purgeSession(args?.sessionId)
+          return { text: result.ok === false ? `彻底删除失败：${result.error}` : `已彻底删除会话 ${result.sessionId}，释放 ${formatBytes(result.bytes)}` }
+        }
+        if (action === 'purge-all') {
+          const result = await purgeAll()
+          return {
+            text: `清空回收站：删除 ${result.removed} 项，释放 ${formatBytes(result.bytes)}${result.failed.length > 0 ? `，失败 ${result.failed.length} 项` : ''}`,
+          }
+        }
+        const listing = await listTrash()
+        if (listing.entries.length === 0) return { text: '回收站为空。' }
+        const lines = [`会话回收站：${listing.count} 项，占用 ${formatBytes(listing.bytes)}`]
+        for (const entry of listing.entries) {
+          const when = entry.deletedAt ? new Date(entry.deletedAt).toLocaleString('zh-CN') : '未知时间'
+          lines.push(
+            `- ${entry.title}（${entry.sessionId}）`,
+            `  工作区：${entry.workspacePath || entry.workspaceTitle || '(未知)'} · 删除于 ${when} · ${formatBytes(entry.bytes ?? 0)}${entry.intact === false ? ' · 数据缺失' : ''}`,
+          )
+        }
+        return { text: lines.join('\n') }
+      },
+    },
   ]
 }
+

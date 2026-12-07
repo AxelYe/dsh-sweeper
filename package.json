@@ -1,8 +1,8 @@
 {
   "name": "dsh-sweeper",
-  "version": "0.3.0",
+  "version": "0.4.1",
   "private": true,
-  "description": "DSH 清道夫：检查并清除 Windows 工作区上残留的 Everyone 拒绝项（deny FILE_DELETE_CHILD），扫描并清理 DSH 遗留的系统临时文件，清理 uv、pnpm、npm、pip、Go 等开发工具缓存，并可修改受支持工具的缓存目录。",
+  "description": "DSH 清道夫：检查并清除 Windows 工作区上残留的 Everyone 拒绝项（deny FILE_DELETE_CHILD），扫描并清理 DSH 遗留的系统临时文件，清理 uv、pnpm、npm、pip、Go 等开发工具缓存并可修改受支持工具的缓存目录，同时提供会话回收站（删除的会话可恢复或彻底删除）。",
   "type": "module",
   "main": "index.js",
   "exports": {
