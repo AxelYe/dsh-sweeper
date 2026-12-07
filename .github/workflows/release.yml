@@ -1,0 +1,96 @@
+name: Release
+
+# Tag push is the only trigger: `git tag v0.4.1 && git push origin v0.4.1`
+# produces a zip of the whole plugin and attaches it to a GitHub Release.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Package and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check tag against package.json
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="$(node -p "require('./package.json').version")"
+          tag_version="${tag#v}"
+          if [ "${version}" != "${tag_version}" ]; then
+            echo "::error::tag ${tag} does not match package.json version ${version}"
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "Tag ${tag} matches package.json version ${version}"
+
+      - name: Collect plugin files
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The zip holds a single dsh-sweeper/ folder so unzipping next to a
+          # profile never scatters files into the working directory.
+          rm -rf build
+          mkdir -p build/dsh-sweeper
+          rsync -a \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude '.vscode' \
+            --exclude 'node_modules' \
+            --exclude 'build' \
+            --exclude '*.zip' \
+            --exclude '*.sha256' \
+            --exclude 'Thumbs.db' \
+            --exclude '.DS_Store' \
+            ./ build/dsh-sweeper/
+          test -f build/dsh-sweeper/index.js
+          test -f build/dsh-sweeper/package.json
+          find build/dsh-sweeper -type f | sort | sed 's#^build/dsh-sweeper/#  #'
+
+      - name: Create zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ steps.meta.outputs.version }}"
+          name="dsh-sweeper-${version}.zip"
+          ( cd build && zip -r -9 "../${name}" dsh-sweeper )
+          unzip -l "${name}"
+          sha256sum "${name}" > "${name}.sha256"
+          cat "${name}.sha256"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-sweeper-${{ steps.meta.outputs.version }}
+          path: |
+            dsh-sweeper-*.zip
+            dsh-sweeper-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: dsh-sweeper ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          files: |
+            dsh-sweeper-*.zip
+            dsh-sweeper-*.zip.sha256
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

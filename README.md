@@ -61,6 +61,25 @@ Cache locations are read from the tools themselves rather than from built-in def
 | `lib/ps/*.ps1` | ACL inspection and repair scripts |
 | `locale/` | Plugin metadata (title, description, detail page) |
 | `detail/` | This documentation as rendered by DSH |
+| `.github/workflows/release.yml` | Tag-triggered packaging and GitHub Release publishing |
+
+## Releasing
+
+Pushing a `v*` tag builds the archive and publishes a GitHub Release:
+
+```bash
+git tag v0.4.1
+git push origin v0.4.1
+```
+
+`.github/workflows/release.yml` then:
+
+1. fails the run when the tag and `package.json` `version` disagree (so `v0.4.1` needs `"version": "0.4.1"`);
+2. copies every plugin file into a single `dsh-sweeper/` folder, excluding `.git`, `.github`, `.vscode`, `node_modules`, `build`, archives and OS junk;
+3. writes `dsh-sweeper-<version>.zip` plus a `.sha256` checksum, uploads both as a workflow artifact, and attaches them to the release with generated notes.
+
+Tags containing a hyphen (for example `v0.5.0-beta.1`) are published as prereleases.
+
 
 ## Notes
 
